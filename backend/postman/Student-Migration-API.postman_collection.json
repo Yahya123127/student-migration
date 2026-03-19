@@ -1,0 +1,139 @@
+{
+  "info": {
+    "name": "Student Migration API",
+    "description": "مجموعة Postman لفحص جميع نقاط نهاية API لـ Student Migration",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "migrationSecret",
+      "value": "my-super-secret-key"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "item": [
+        {
+          "name": "Health - Server Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/health",
+            "description": "التحقق من أن الخادم يعمل بشكل صحيح"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Migration API",
+      "item": [
+        {
+          "name": "Get Migration Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/migrations/status",
+            "description": "الحصول على حالة الترحيل: إجمالي الطلاب، المهاجرون، المعلّقون"
+          }
+        },
+        {
+          "name": "Run Migration (محمي)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-migration-secret",
+                "value": "{{migrationSecret}}",
+                "type": "text",
+                "description": "مفتاح سري مطلوب للتشغيل"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/migrations/run",
+            "description": "تشغيل الترحيل - يتطلب الترويسة x-migration-secret"
+          }
+        },
+        {
+          "name": "Rollback Migration (محمي)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-migration-secret",
+                "value": "{{migrationSecret}}",
+                "type": "text",
+                "description": "مفتاح سري مطلوب للتراجع"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/migrations/rollback",
+            "description": "التراجع عن الترحيل - يتطلب الترويسة x-migration-secret"
+          }
+        }
+      ]
+    },
+    {
+      "name": "فحص الصلاحيات (401)",
+      "item": [
+        {
+          "name": "Run Migration - بدون Secret (يجب أن يرجع 401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/migrations/run",
+            "description": "التحقق من رفض الطلب عند عدم إرسال x-migration-secret"
+          }
+        },
+        {
+          "name": "Run Migration - Secret خاطئ (يجب أن يرجع 401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-migration-secret",
+                "value": "wrong-secret",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/migrations/run",
+            "description": "التحقق من رفض الطلب عند إرسال مفتاح سري خاطئ"
+          }
+        }
+      ]
+    },
+    {
+      "name": "404 - مسارات غير موجودة",
+      "item": [
+        {
+          "name": "GET غير موجود",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/not-found",
+            "description": "يجب أن يرجع 404"
+          }
+        }
+      ]
+    }
+  ]
+}
